@@ -12,7 +12,6 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
             $table->foreignId('tenant_id')->nullable()->constrained('tenants')->nullOnDelete();
-            // Correo tal como se escribió en el intento: lo único que queda de un login fallido sin user_id.
             $table->string('email', 150)->nullable();
             $table->enum('evento', [
                 'login_exitoso', 'login_fallido', 'logout',

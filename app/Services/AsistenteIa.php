@@ -242,8 +242,7 @@ class AsistenteIa
             $salida['format'] = ['type' => 'json_schema', 'schema' => $esquema];
         }
 
-        // Se cuenta y bloquea aquí, antes de pagar la llamada real: cualquier tarea que pase por
-        // este método (presente o futura) queda cubierta por el límite mensual sin tocar nada más.
+        // Se cuenta y bloquea el límite mensual antes de pagar la llamada real.
         $usuario = Auth::user();
 
         if ($usuario instanceof User) {

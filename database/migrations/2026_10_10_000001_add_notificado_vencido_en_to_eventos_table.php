@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('eventos', function (Blueprint $table) {
-            // Evita que la notificación "evento_vencido" se repita cada vez que corre el job diario.
+            // Evita repetir la notificación "evento_vencido" en cada corrida del job diario.
             $table->timestamp('notificado_vencido_en')->nullable();
         });
     }

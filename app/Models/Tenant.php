@@ -21,6 +21,7 @@ class Tenant extends Model
         'email',
         'activo',
         'configuracion',
+        'limite_almacenamiento_mb',
     ];
 
     protected function casts(): array
@@ -62,8 +63,7 @@ class Tenant extends Model
         return $this->suscripciones()->with('plan')->latest('id')->first();
     }
 
-    // Sin suscripción (no debería pasar tras la migración inicial) se trata como no bloqueado:
-    // un bug en este cálculo no debe sacar a nadie de la plataforma por las dudas.
+    // Sin suscripción se trata como no bloqueado, por seguridad ante bugs en este cálculo.
     public function estaBloqueado(): bool
     {
         return (bool) $this->suscripcionActual()?->estaBloqueada();

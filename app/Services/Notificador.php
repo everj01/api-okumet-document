@@ -8,8 +8,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
-// Único punto que crea una notificación y la emite en tiempo real: cualquier parte del sistema
-// que necesite avisarle algo a un usuario pasa por aquí, así el canal/evento no se repite por caso de uso.
+// Único punto que crea y emite notificaciones en tiempo real para cualquier parte del sistema.
 class Notificador
 {
     public function enviar(User $usuario, string $tipo, string $titulo, string $mensaje, array $data = []): Notificacion
@@ -22,8 +21,7 @@ class Notificador
             'data' => $data,
         ]);
 
-        // La notificación ya quedó guardada: si Reverb está caído, el usuario la ve al refrescar en vez
-        // de perder la acción real (ej. la respuesta de Claude, o la exportación) que la disparó.
+        // Notificación ya guardada: si Reverb falla, se ve al refrescar en vez de perderse.
         try {
             broadcast(new NotificacionCreada($notificacion));
         } catch (Throwable $e) {

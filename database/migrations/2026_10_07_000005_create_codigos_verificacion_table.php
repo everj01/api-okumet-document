@@ -20,8 +20,7 @@ return new class extends Migration
             $table->index(['user_id', 'codigo']);
         });
 
-        // Verificación de correo retroactiva: todos los usuarios existentes quedan sin verificar
-        // hasta que vuelvan a iniciar sesión y confirmen el código (decisión del usuario).
+        // Reset retroactivo: todos los usuarios quedan sin verificar hasta reconfirmar.
         DB::table('users')->update(['email_verified_at' => null]);
     }
 

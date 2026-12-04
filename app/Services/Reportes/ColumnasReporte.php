@@ -2,8 +2,7 @@
 
 namespace App\Services\Reportes;
 
-// Única fuente de verdad de qué columnas existen por módulo: la usan el endpoint de columnas
-// disponibles, la validación del POST, y el job que escribe el xlsx (encabezados + selección).
+// Única fuente de verdad de las columnas por módulo (endpoint, validación y job de xlsx).
 class ColumnasReporte
 {
     public const MODULOS = ['tenants', 'usuarios', 'clientes', 'expedientes', 'eventos', 'logs'];

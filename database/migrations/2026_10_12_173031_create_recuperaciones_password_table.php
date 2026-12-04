@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('recuperaciones_password', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
-            // sha256 del token real: si la BD se filtra, no alcanza para generar el enlace de nadie.
+            // Guarda sha256 del token, no el valor real (seguridad ante filtración de BD).
             $table->string('token', 64);
             $table->timestamp('expira_en');
             $table->timestamp('usado_en')->nullable();

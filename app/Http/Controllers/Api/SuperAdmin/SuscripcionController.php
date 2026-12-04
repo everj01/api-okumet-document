@@ -20,8 +20,7 @@ class SuscripcionController extends Controller
         ]);
     }
 
-    // Transición manual mientras no hay pasarela conectada: soporte marca la suscripción como
-    // vencida (ej. venció el periodo pagado) y a partir de ahí corre la gracia de 5 días.
+    // Marca manual: inicia la gracia de 5 días (sin pasarela conectada todavía).
     public function marcarVencida(Tenant $tenant): JsonResponse
     {
         $suscripcion = $tenant->suscripcionActual();

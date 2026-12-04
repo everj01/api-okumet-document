@@ -15,13 +15,12 @@ return [
     |
     */
 
-    // 'broadcasting/auth' es el que autoriza los canales privados de Echo/Reverb desde el frontend.
+    // 'broadcasting/auth' autoriza los canales privados de Echo/Reverb.
     'paths' => ['api/*', 'broadcasting/auth', 'sanctum/csrf-cookie'],
 
     'allowed_methods' => ['*'],
 
-    // CORS_ALLOWED_ORIGINS en .env, separado por comas (sin espacios). El frontend vive en otro dominio
-    // (document.okumet.com) que el backend (api.okumet.com), así que esto es obligatorio en producción.
+    // CORS_ALLOWED_ORIGINS en .env (sin espacios): obligatorio en producción, frontend y backend viven en dominios distintos.
     'allowed_origins' => array_filter(explode(',', env('CORS_ALLOWED_ORIGINS', ''))),
 
     'allowed_origins_patterns' => [],

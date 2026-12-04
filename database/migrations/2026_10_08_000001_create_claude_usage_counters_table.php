@@ -11,10 +11,10 @@ return new class extends Migration
         Schema::create('claude_usage_counters', function (Blueprint $table) {
             $table->id();
             $table->foreignId('usuario_id')->constrained('users')->cascadeOnDelete();
-            // 'YYYY-MM'. No es date: nunca se compara ni se suma, solo se agrupa por valor exacto.
+            // Formato 'YYYY-MM', no date.
             $table->char('periodo', 7);
             $table->unsignedInteger('llamadas')->default(0);
-            // Snapshot del límite vigente al crear la fila del periodo: si el rol cambia a mitad de mes, no afecta retroactivamente.
+            // Snapshot del límite al crear la fila: cambios de rol no afectan periodos ya creados.
             $table->unsignedInteger('limite');
             $table->timestamps();
 

@@ -17,8 +17,7 @@ class IntegracionController extends Controller
     // DNI/RUC no cambian de un día para otro: se cachean 30 días para no gastar la cuota mensual de apisperu.
     private const TTL_CACHE_DIAS = 30;
 
-    // Variante pública para /registro: aún no hay tenant/usuario autenticado, así que no puede pasar por
-    // 'integraciones/dniruc'. Solo RUC (autocompletar datos del negocio al crear el tenant).
+    // Variante pública para /registro (sin tenant/usuario autenticado todavía); solo RUC.
     public function rucRegistro(string $numero): JsonResponse
     {
         return $this->dniRuc('ruc', $numero);
@@ -34,8 +33,7 @@ class IntegracionController extends Controller
             return $this->consultarApisperu($tipo, $numero);
         });
 
-        // No encontrado y fallo de servicio (token inválido, límite mensual, red) se tratan igual de cara al
-        // frontend: "no encontrado". El detalle real queda en el log para soporte.
+        // No encontrado y fallo de servicio se tratan igual de cara al frontend; el detalle queda en el log.
         if ($crudo === null || $crudo === false) {
             Cache::forget($clave);
 
@@ -107,8 +105,7 @@ class IntegracionController extends Controller
         return $datos;
     }
 
-    // apisperu devuelve camelCase (dni) o campos en español sin acentuar (ruc); el contrato hacia
-    // el frontend es snake_case en español.
+    // apisperu devuelve camelCase/sin acentuar; el contrato hacia el frontend es snake_case en español.
     private function normalizar(string $tipo, array $datos): array
     {
         if ($tipo === 'dni') {

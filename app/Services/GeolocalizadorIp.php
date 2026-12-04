@@ -6,8 +6,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
-// ip-api.com: gratis, sin token, 45 req/min. Si falla o la IP es local, no bloquea nada: se guarda el
-// log sin país/ciudad.
+// ip-api.com (gratis, 45 req/min); si falla o la IP es local, se guarda el log sin país/ciudad.
 class GeolocalizadorIp
 {
     private const TTL_CACHE_DIAS = 1;

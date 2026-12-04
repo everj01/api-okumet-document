@@ -6,10 +6,7 @@ use App\Models\Auditoria;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 
-// Único punto que escribe en el log de auditoría unificado. Para CRUD, el actor se toma del
-// usuario autenticado de la request (siempre hay uno: estas acciones solo ocurren dentro de un
-// request autenticado). Para login/logout hay que pasar el actor explícito porque en ese punto
-// todavía no hay sesión iniciada (login fallido no tiene usuario; login exitoso aún no llamó a Auth::login).
+// Único punto de escritura de auditoría. CRUD toma el actor de la request; login/logout requiere actor explícito (sin sesión aún).
 class RegistradorAuditoria
 {
     public function registrar(

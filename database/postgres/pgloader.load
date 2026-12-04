@@ -1,0 +1,32 @@
+/*
+ * Copia SOLO LOS DATOS de MySQL a PostgreSQL. El esquema lo crea Laravel con
+ * `php artisan migrate`, para que las tablas queden identicas a las migraciones
+ * (pgloader, si crea el esquema el mismo, elige otros tipos y otros nombres de indice).
+ *
+ * Uso (no necesita instalar nada mas que Docker):
+ *   docker run --rm -v "${PWD}/database/postgres:/cfg" dimitri/pgloader \
+ *     pgloader /cfg/pgloader.load
+ *
+ * Reemplazar usuario/clave/host en las dos URLs antes de correrlo.
+ * Para Supabase hay que usar el puerto 5432 (modo session), no el 6543.
+ */
+LOAD DATABASE
+    FROM mysql://USUARIO:CLAVE@HOST_MYSQL:3306/dbOkumet
+    INTO postgresql://postgres.REF_DEL_PROYECTO:CLAVE@aws-0-us-east-1.pooler.supabase.com:5432/postgres
+
+WITH data only,
+     truncate,
+     disable triggers,
+     batch rows = 1000,
+     prefetch rows = 1000
+
+SET PostgreSQL PARAMETERS
+    search_path = 'okd'
+
+ALTER SCHEMA 'dbOkumet' RENAME TO 'okd'
+
+-- La tabla de migraciones no se copia: Laravel ya la lleno al correr migrate.
+EXCLUDING TABLE NAMES MATCHING 'okd_migrations', 'okd_jobs', 'okd_job_batches',
+                               'okd_failed_jobs', 'okd_sessions', 'okd_cache',
+                               'okd_cache_locks'
+;

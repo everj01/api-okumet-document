@@ -6,11 +6,13 @@ use App\Models\Cliente;
 use App\Models\Documento;
 use App\Models\Evento;
 use App\Models\Expediente;
+use App\Models\Invitacion;
 use App\Models\User;
 use App\Observers\Auditoria\ClienteAuditoriaObserver;
 use App\Observers\Auditoria\DocumentoAuditoriaObserver;
 use App\Observers\Auditoria\EventoAuditoriaObserver;
 use App\Observers\Auditoria\ExpedienteAuditoriaObserver;
+use App\Observers\Auditoria\InvitacionAuditoriaObserver;
 use App\Observers\Auditoria\UsuarioAuditoriaObserver;
 use App\Observers\DocumentoObserver;
 use App\Observers\EventoObserver;
@@ -37,10 +39,9 @@ class AppServiceProvider extends ServiceProvider
         Documento::observe(DocumentoAuditoriaObserver::class);
         Evento::observe(EventoAuditoriaObserver::class);
         User::observe(UsuarioAuditoriaObserver::class);
+        Invitacion::observe(InvitacionAuditoriaObserver::class);
 
-        // MAIL_BCC: copia oculta en todo correo saliente, para confirmar que el envío real funciona.
-        // Laravel no tiene un alwaysBcc() nativo (solo alwaysFrom/alwaysTo/alwaysReplyTo), así que se
-        // engancha al evento que dispara justo antes de enviar cualquier mensaje, sea Mailable o Mail::raw.
+        // MAIL_BCC: Laravel no tiene alwaysBcc() nativo, se engancha al evento previo al envío.
         if (filled(config('mail.bcc'))) {
             Event::listen(MessageSending::class, function (MessageSending $event) {
                 $event->message->addBcc(config('mail.bcc'));

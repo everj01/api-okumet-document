@@ -19,6 +19,7 @@ class UsuarioResource extends JsonResource
             'dni' => $this->dni,
             'colegiatura' => $this->colegiatura,
             'abogado_habilitado' => $this->abogado_habilitado,
+            'confirmar_oda' => $this->confirmar_oda,
             'foto_url' => $this->foto_path ? Storage::disk('avatares')->url($this->foto_path) : null,
             'activo' => $this->activo,
             'email_verificado' => $this->emailVerificado(),

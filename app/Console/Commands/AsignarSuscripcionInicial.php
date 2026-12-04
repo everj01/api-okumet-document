@@ -7,9 +7,7 @@ use App\Models\Suscripcion;
 use App\Models\Tenant;
 use Illuminate\Console\Command;
 
-// Migración de datos puntual: los tenants de prueba que existían antes de planes/suscripciones
-// no tienen ninguna fila en 'suscripciones'. Este comando les asigna el plan Free igual que si
-// se acabaran de registrar hoy. No es parte de un flujo de producto (eso ya lo hace el registro).
+// Backfill: asigna plan Free a tenants antiguos sin fila en 'suscripciones'.
 class AsignarSuscripcionInicial extends Command
 {
     protected $signature = 'okd:suscripciones-iniciales';

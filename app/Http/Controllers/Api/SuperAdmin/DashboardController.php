@@ -8,14 +8,14 @@ use App\Models\Documento;
 use App\Models\Expediente;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Support\EsquemaBd;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
-// Lecturas transversales de todo el sistema para el panel de super admin: el TenantScope no aplica
-// porque quien llama es un SuperAdmin, no un User (ver TenantScope y el comentario de SuperAdminController).
+// Lecturas transversales para el panel de super admin: TenantScope no aplica (el llamante es SuperAdmin, no User).
 class DashboardController extends Controller
 {
     public function __invoke(Request $request): JsonResponse
@@ -95,8 +95,7 @@ class DashboardController extends Controller
     /** @return list<array{tenant: string, usado: int, limite: int}> */
     private function tenantsCercaLimite(): array
     {
-        // selectRaw/havingRaw/orderByRaw no reciben el prefijo de tabla (DB_PREFIX) como sí lo hacen
-        // join/groupBy, que son expresiones estructuradas: hay que prefijar estos a mano.
+        // selectRaw/havingRaw/orderByRaw no reciben el prefijo de tabla (DB_PREFIX) automático: hay que agregarlo a mano.
         $prefijo = DB::connection()->getTablePrefix();
 
         // Una fila por tenant+periodo (pool compartido, ya no por usuario): no hace falta agregar.
@@ -105,7 +104,8 @@ class DashboardController extends Controller
             ->where('claude_usage_counters.periodo', now()->format('Y-m'))
             ->whereRaw("{$prefijo}claude_usage_counters.llamadas >= 0.8 * {$prefijo}claude_usage_counters.limite")
             ->selectRaw("{$prefijo}tenants.nombre_comercial as tenant, {$prefijo}claude_usage_counters.llamadas as usado, {$prefijo}claude_usage_counters.limite as limite")
-            ->orderByRaw("{$prefijo}claude_usage_counters.llamadas / {$prefijo}claude_usage_counters.limite DESC")
+            // CAST explicito: en PostgreSQL int/int es division entera y NULLIF evita el error por limite = 0.
+            ->orderByRaw("CAST({$prefijo}claude_usage_counters.llamadas AS DECIMAL(20,6)) / NULLIF({$prefijo}claude_usage_counters.limite, 0) DESC")
             ->limit(5)
             ->get()
             ->map(fn ($fila) => [
@@ -140,7 +140,7 @@ class DashboardController extends Controller
     private function contarPorMes(Builder $query, string $columna): Collection
     {
         return $query
-            ->selectRaw("DATE_FORMAT({$columna}, '%Y-%m') as mes, COUNT(*) as total")
+            ->selectRaw(EsquemaBd::periodoMensualDe($columna).' as mes, COUNT(*) as total')
             ->groupBy('mes')
             ->pluck('total', 'mes');
     }

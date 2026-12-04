@@ -7,9 +7,7 @@ use App\Models\Scopes\TenantScope;
 use App\Models\Tenant;
 use Illuminate\Validation\ValidationException;
 
-// Único punto que sabe cuánto almacenamiento lleva un tenant: SUM en caliente sobre documentos.tamano,
-// sin contador aparte que mantener sincronizado. Documento::destroy hace hard delete, así que el SUM
-// siempre refleja el estado real sin necesidad de restar nada al borrar.
+// Calcula el almacenamiento vía SUM en caliente (sin contador aparte); hard delete mantiene el SUM exacto.
 class AlmacenamientoService
 {
     private const BYTES_POR_MB = 1024 * 1024;
@@ -52,8 +50,7 @@ class AlmacenamientoService
         ];
     }
 
-    // tenant.limite_almacenamiento_mb es una excepción manual (ej. soporte le abre espacio extra a un
-    // caso puntual); si no está seteada, el límite por defecto viene del plan de la suscripción activa.
+    // limite_almacenamiento_mb es excepción manual; si no está, el límite viene del plan activo.
     private function limiteMb(Tenant $tenant): ?int
     {
         return $tenant->limite_almacenamiento_mb ?? $tenant->suscripcionActual()?->plan?->limite_almacenamiento_mb;

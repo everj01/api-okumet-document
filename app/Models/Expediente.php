@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToTenant;
 use App\Models\Concerns\HasUuid;
+use App\Support\BusquedaTexto;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,6 +15,10 @@ class Expediente extends Model
     use BelongsToTenant, HasUuid;
 
     public const ESTADOS = ['abierto', 'en_tramite', 'archivado', 'cerrado'];
+
+    public const ORIGEN_MANUAL = 'manual';
+
+    public const ORIGEN_SINOE = 'sinoe';
 
     private const ESTADOS_LEGIBLES = [
         'abierto' => 'Abierto',
@@ -34,6 +39,7 @@ class Expediente extends Model
         'anio',
         'fecha_cierre',
         'descripcion',
+        'origen',
     ];
 
     protected function casts(): array
@@ -76,10 +82,10 @@ class Expediente extends Model
     {
         $query->when($texto, function (Builder $q) use ($texto) {
             $q->where(function (Builder $sub) use ($texto) {
-                $sub->where('codigo', 'like', "%{$texto}%")
-                    ->orWhere('titulo', 'like', "%{$texto}%")
-                    ->orWhere('materia', 'like', "%{$texto}%")
-                    ->orWhereHas('cliente', fn (Builder $cliente) => $cliente->where('nombre', 'like', "%{$texto}%"));
+                BusquedaTexto::aplicar($sub, 'codigo', $texto);
+                BusquedaTexto::oAplicar($sub, 'titulo', $texto);
+                BusquedaTexto::oAplicar($sub, 'materia', $texto);
+                $sub->orWhereHas('cliente', fn (Builder $cliente) => BusquedaTexto::aplicar($cliente, 'nombre', $texto));
             });
         });
     }

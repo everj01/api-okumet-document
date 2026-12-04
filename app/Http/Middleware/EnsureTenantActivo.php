@@ -7,10 +7,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-// Corta el acceso a las funciones del tenant cuando su suscripción está vencida sin renovar
-// (Free a los 30 días, o un plan pagado tras agotar los 5 días de gracia). Login, logout y el
-// estado de la suscripción quedan fuera de este middleware para que el frontend pueda mostrar
-// la pantalla de "renueva tu plan" sin perder la sesión.
+// Bloquea el tenant con suscripción vencida; login/logout/estado-suscripción quedan fuera para no perder la sesión.
 class EnsureTenantActivo
 {
     public function handle(Request $request, Closure $next): Response

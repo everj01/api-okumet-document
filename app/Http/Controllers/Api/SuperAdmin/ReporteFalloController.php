@@ -8,6 +8,7 @@ use App\Http\Resources\ReporteFalloResource;
 use App\Models\ReporteFallo;
 use App\Services\Notificador;
 use App\Services\RegistradorAuditoria;
+use App\Support\BusquedaTexto;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -28,7 +29,7 @@ class ReporteFalloController extends Controller
         $reportes = ReporteFallo::with(['tenant', 'usuario'])
             ->when($request->filled('buscar'), function (Builder $q) use ($request) {
                 $buscar = $request->input('buscar');
-                $q->where('comentario', 'like', "%{$buscar}%");
+                BusquedaTexto::aplicar($q, 'comentario', $buscar);
             })
             ->when($request->filled('tenant_id'), fn (Builder $q) => $q->where('tenant_id', $request->integer('tenant_id')))
             ->when($request->filled('motivo'), fn (Builder $q) => $q->where('motivo', $request->input('motivo')))
@@ -56,8 +57,7 @@ class ReporteFalloController extends Controller
         $respuesta = $request->validated('respuesta');
         $admin = $request->user();
 
-        // Update + auditoría atómicos: si el log de auditoría falla (ej. el enum de "accion" no tiene
-        // el valor usado), el reporte no queda a medias marcado como resuelto sin que quede registro.
+        // Update + auditoría atómicos: evita marcar resuelto sin registro si la auditoría falla.
         DB::transaction(function () use ($reporteFallo, $respuesta, $admin) {
             $reporteFallo->update([
                 'estado' => 'resuelto',

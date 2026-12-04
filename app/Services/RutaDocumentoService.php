@@ -4,8 +4,7 @@ namespace App\Services;
 
 use Carbon\Carbon;
 
-// Único lugar que decide en qué carpeta vive un documento dentro del disco 'documentos'.
-// Documentos ya existentes (antes de este servicio) no se tocan: solo aplica a subidas nuevas.
+// Único lugar que decide la carpeta de un documento en el disco 'documentos' (solo subidas nuevas).
 class RutaDocumentoService
 {
     public function carpetaHuerfano(?Carbon $fecha = null): string
@@ -20,5 +19,12 @@ class RutaDocumentoService
         $fecha ??= now();
 
         return "expedientes/{$fecha->format('Y')}/{$fecha->format('m')}/{$expedienteId}";
+    }
+
+    public function carpetaSinoe(?Carbon $fecha = null): string
+    {
+        $fecha ??= now();
+
+        return "sinoe/{$fecha->format('Y')}/{$fecha->format('m')}";
     }
 }

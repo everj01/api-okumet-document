@@ -5,8 +5,7 @@ use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
-    // 2 GB por defecto para todos los negocios por ahora (decisión de producto, sin planes/suscripciones
-    // activos todavía); null sigue siendo válido para representar "sin límite" si se necesita a mano.
+    // Default temporal mientras no hay planes/suscripciones; null sigue valiendo como "sin límite".
     private const LIMITE_MB_POR_DEFECTO = 2048;
 
     public function up(): void

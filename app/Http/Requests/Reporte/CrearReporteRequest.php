@@ -19,8 +19,7 @@ class CrearReporteRequest extends FormRequest
         ];
     }
 
-    // Las claves válidas de "columnas" dependen de "modulo", así que se validan después de que
-    // las reglas básicas ya confirmaron que "modulo" es uno de los permitidos.
+    // Valida "columnas" aparte: sus claves válidas dependen de "modulo".
     public function withValidator(ValidatorContract $validator): void
     {
         $validator->after(function (ValidatorContract $validator) {

@@ -23,8 +23,7 @@ use OpenSpout\Common\Entity\Row;
 use OpenSpout\Writer\XLSX\Writer;
 use Throwable;
 
-// Reporte transversal a todo el sistema (sin tenant_id): el super admin elige módulo, rango de
-// fechas y columnas, y esto escribe un xlsx de una sola hoja con solo esas columnas.
+// Reporte transversal (sin tenant_id): super admin elige módulo/fechas/columnas y se genera un xlsx.
 class GenerarReporte implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;

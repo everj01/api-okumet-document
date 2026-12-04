@@ -30,7 +30,6 @@ class AuthController extends Controller
         private readonly VerificadorCorreo $verificadorCorreo,
     ) {}
 
-    // Alta pública: crea un tenant nuevo con quien se registra como su único administrador.
     public function registro(RegistroRequest $request): JsonResponse
     {
         $admin = DB::transaction(function () use ($request) {
@@ -50,8 +49,7 @@ class AuthController extends Controller
             $admin->tenant_id = $tenant->id;
             $admin->save();
 
-            // Todo tenant nuevo arranca en el plan Free por 30 días (sin pasarela todavía, el upgrade
-            // a un plan pagado se gestiona a mano hasta que llegue la integración con MercadoPago).
+            // Tenant nuevo arranca en Free 30 días; upgrade a pago se gestiona a mano por ahora.
             $planGratuito = Plan::where('nombre', 'Free')->first();
 
             if ($planGratuito) {

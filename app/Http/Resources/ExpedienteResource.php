@@ -21,6 +21,7 @@ class ExpedienteResource extends JsonResource
             'anio' => $this->anio,
             'fecha_cierre' => $this->fecha_cierre?->toDateString(),
             'descripcion' => $this->descripcion,
+            'origen' => $this->origen,
             'cliente_id' => $this->cliente_id,
             'abogado_id' => $this->abogado_id,
             'tenant' => $this->whenLoaded('tenant', fn () => [

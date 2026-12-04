@@ -11,10 +11,9 @@ return new class extends Migration
         Schema::create('auditorias', function (Blueprint $table) {
             $table->id();
             $table->uuid('uuid')->unique();
-            // Nullable: un login fallido no tiene usuario, y una acción de super admin no pertenece a un tenant.
             $table->foreignId('usuario_id')->nullable()->constrained('users')->nullOnDelete();
             $table->foreignId('tenant_id')->nullable()->constrained('tenants')->nullOnDelete();
-            // Snapshot del actor en texto: si el usuario se elimina después, el registro de auditoría sigue siendo legible.
+            // Snapshot del actor en texto: sigue legible aunque el usuario se elimine.
             $table->string('actor_nombre', 150)->nullable();
             $table->string('actor_email', 150)->nullable();
             $table->enum('accion', [

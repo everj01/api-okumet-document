@@ -17,8 +17,7 @@ class SuscripcionController extends Controller
         private readonly LimiteClaudeService $limiteClaude,
     ) {}
 
-    // Mi plan + uso + estado de bloqueo: lo que el frontend necesita tanto para el topbar normal
-    // como para decidir si muestra la pantalla de "renueva tu plan".
+    // Plan + uso + estado de bloqueo, para el topbar y la pantalla de "renueva tu plan".
     public function show(Request $request): JsonResponse
     {
         $tenant = $request->user()->tenant;

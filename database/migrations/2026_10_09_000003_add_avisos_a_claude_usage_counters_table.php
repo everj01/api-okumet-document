@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('claude_usage_counters', function (Blueprint $table) {
-            // Evitan que la notificación de advertencia/tope se repita en cada llamada bloqueada del periodo.
+            // Evita repetir la notificación de tope en cada llamada bloqueada del periodo.
             $table->boolean('aviso_agotado_enviado')->default(false);
         });
     }

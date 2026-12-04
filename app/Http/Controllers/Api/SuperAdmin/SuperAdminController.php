@@ -13,6 +13,7 @@ use App\Models\Evento;
 use App\Models\Expediente;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Support\BusquedaTexto;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -25,9 +26,9 @@ class SuperAdminController extends Controller
         $tenants = Tenant::withCount('usuarios')
             ->when($request->filled('buscar'), fn (Builder $q) => $q->where(function (Builder $sub) use ($request) {
                 $buscar = $request->input('buscar');
-                $sub->where('nombre_comercial', 'like', "%{$buscar}%")
-                    ->orWhere('razon_social', 'like', "%{$buscar}%")
-                    ->orWhere('ruc', 'like', "%{$buscar}%");
+                BusquedaTexto::aplicar($sub, 'nombre_comercial', $buscar);
+                BusquedaTexto::oAplicar($sub, 'razon_social', $buscar);
+                BusquedaTexto::oAplicar($sub, 'ruc', $buscar);
             }))
             ->tap(fn (Builder $q) => $this->filtrarFechas($q, $request, 'created_at'))
             ->tap(fn (Builder $q) => $this->ordenar($q, $request, ['nombre_comercial', 'created_at'], 'nombre_comercial'))
@@ -42,7 +43,10 @@ class SuperAdminController extends Controller
         $usuarios = User::with(['rol', 'tenant'])
             ->when($request->filled('buscar'), function (Builder $q) use ($request) {
                 $buscar = $request->input('buscar');
-                $q->where(fn (Builder $sub) => $sub->where('name', 'like', "%{$buscar}%")->orWhere('email', 'like', "%{$buscar}%"));
+                $q->where(function (Builder $sub) use ($buscar) {
+                    BusquedaTexto::aplicar($sub, 'name', $buscar);
+                    BusquedaTexto::oAplicar($sub, 'email', $buscar);
+                });
             })
             ->when($request->filled('tenant_id'), fn (Builder $q) => $q->where('tenant_id', $request->integer('tenant_id')))
             ->tap(fn (Builder $q) => $this->filtrarFechas($q, $request, 'created_at'))
@@ -82,7 +86,7 @@ class SuperAdminController extends Controller
     public function eventos(Request $request): AnonymousResourceCollection
     {
         $eventos = Evento::with(['tenant', 'expediente', 'responsable'])
-            ->when($request->filled('buscar'), fn (Builder $q) => $q->where('titulo', 'like', '%'.$request->input('buscar').'%'))
+            ->when($request->filled('buscar'), fn (Builder $q) => BusquedaTexto::aplicar($q, 'titulo', $request->input('buscar')))
             ->when($request->filled('tenant_id'), fn (Builder $q) => $q->where('tenant_id', $request->integer('tenant_id')))
             ->tap(fn (Builder $q) => $this->filtrarFechas($q, $request, 'inicio'))
             ->tap(fn (Builder $q) => $this->ordenar($q, $request, ['titulo', 'inicio', 'created_at'], 'inicio', 'desc'))

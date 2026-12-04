@@ -9,8 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            // Null = usa el default según rol (300 admin / 100 resto). Con un número, ese usuario
-            // puntual queda fijo en ese límite sin tocar ninguna lógica: solo se edita esta columna.
+            // Null = default por rol (300 admin / 100 resto); con valor, fija el límite de ese usuario.
             $table->unsignedInteger('limite_claude_override')->nullable();
         });
     }

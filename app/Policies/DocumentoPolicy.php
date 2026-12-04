@@ -6,9 +6,7 @@ use App\Models\Documento;
 use App\Models\Rol;
 use App\Models\User;
 
-// El acceso a un documento con expediente es el acceso a su expediente. Un documento huérfano
-// (sin expediente todavía) no tiene expediente del cual heredar permiso: solo lo ve quien lo
-// subió, o un admin.
+// Documento con expediente: hereda el permiso del expediente. Huérfano: solo quien lo subió o un admin.
 class DocumentoPolicy
 {
     public function __construct(private readonly ExpedientePolicy $expedientes) {}

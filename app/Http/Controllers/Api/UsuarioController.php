@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Usuario\StoreUsuarioRequest;
 use App\Http\Requests\Usuario\UpdateUsuarioRequest;
 use App\Http\Resources\UsuarioResource;
 use App\Models\User;
+use App\Support\BusquedaTexto;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -18,7 +18,10 @@ class UsuarioController extends Controller
         $usuarios = User::with('rol')
             ->when($request->filled('buscar'), function ($query) use ($request) {
                 $buscar = $request->input('buscar');
-                $query->where(fn ($sub) => $sub->where('name', 'like', "%{$buscar}%")->orWhere('email', 'like', "%{$buscar}%"));
+                $query->where(function ($sub) use ($buscar) {
+                    BusquedaTexto::aplicar($sub, 'name', $buscar);
+                    BusquedaTexto::oAplicar($sub, 'email', $buscar);
+                });
             })
             ->when($request->filled('rol_id'), fn ($query) => $query->where('rol_id', $request->integer('rol_id')))
             ->orderBy('name')
@@ -26,13 +29,6 @@ class UsuarioController extends Controller
             ->withQueryString();
 
         return UsuarioResource::collection($usuarios);
-    }
-
-    public function store(StoreUsuarioRequest $request): JsonResponse
-    {
-        $usuario = User::create($request->validated());
-
-        return (new UsuarioResource($usuario->load('rol')))->response()->setStatusCode(201);
     }
 
     public function show(User $usuario): UsuarioResource

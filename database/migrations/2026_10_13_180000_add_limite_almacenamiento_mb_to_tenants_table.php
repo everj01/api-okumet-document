@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('tenants', function (Blueprint $table) {
-            // Null = sin límite (tenants existentes quedan sin tope hasta que se les asigne uno).
+            // Null = sin límite de almacenamiento.
             $table->unsignedInteger('limite_almacenamiento_mb')->nullable()->after('configuracion');
         });
     }

@@ -11,7 +11,6 @@ return new class extends Migration
         Schema::create('reportes', function (Blueprint $table) {
             $table->id();
             $table->uuid('uuid')->unique();
-            // Sin tenant_id: es un reporte transversal a todo el sistema, solo lo genera el super admin.
             $table->enum('modulo', ['tenants', 'usuarios', 'clientes', 'expedientes', 'eventos', 'logs']);
             $table->json('filtros');
             $table->json('columnas');

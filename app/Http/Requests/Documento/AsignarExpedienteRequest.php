@@ -10,8 +10,7 @@ class AsignarExpedienteRequest extends FormRequest
     public function rules(): array
     {
         return [
-            // Rule::exists es una consulta cruda (no pasa por el global scope de Eloquent), así que el
-            // tenant se filtra explícitamente para no validar como "existe" un expediente de otro estudio.
+            // Rule::exists no pasa por el global scope de tenant: se filtra a mano.
             'expediente_id' => [
                 'required',
                 'integer',

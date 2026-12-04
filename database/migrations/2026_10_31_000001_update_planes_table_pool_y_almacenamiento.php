@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('planes', function (Blueprint $table) {
-            // El cupo de IA pasa a ser un pool único por tenant (no separado por rol admin/usuario).
+            // Cupo de IA: pool único por tenant, ya no separado por rol.
             $table->unsignedInteger('limite_llamadas_claude')->default(0)->after('precio');
             $table->unsignedInteger('limite_almacenamiento_mb')->nullable()->after('limite_usuarios');
         });

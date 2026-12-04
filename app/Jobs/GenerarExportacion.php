@@ -20,9 +20,7 @@ use OpenSpout\Writer\XLSX\Writer;
 use Throwable;
 use ZipArchive;
 
-// Corre en cola porque el volumen de documentos (archivos reales + lectura de BD) no es cosa de un request síncrono.
-// Nunca corre bajo un usuario autenticado, así que todas las consultas filtran tenant_id a mano
-// (TenantScope no filtra fuera de un request: ver App\Models\Scopes\TenantScope).
+// Corre sin usuario autenticado: TenantScope no aplica fuera de un request, así que cada consulta filtra tenant_id a mano.
 class GenerarExportacion implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;

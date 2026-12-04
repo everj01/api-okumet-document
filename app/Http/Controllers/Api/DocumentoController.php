@@ -115,9 +115,7 @@ class DocumentoController extends Controller
         return DocumentoResource::collection($documentos)->response()->setStatusCode(201);
     }
 
-    // Convierte un documento huérfano en documento de un expediente: mueve el archivo físico y deja
-    // registro en el historial. El expediente (y el cliente, si corresponde) ya se crearon antes de
-    // llamar a esto, con los endpoints normales de /clientes y /expedientes.
+    // Asigna un documento huérfano a un expediente ya existente (creado antes vía /clientes y /expedientes).
     public function asignarExpediente(
         AsignarExpedienteRequest $request,
         Documento $documento,

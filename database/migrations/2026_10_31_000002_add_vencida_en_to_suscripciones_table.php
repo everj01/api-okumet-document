@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('suscripciones', function (Blueprint $table) {
-            // Cuándo pasó a 'vencida': desde ahí se cuentan los días de gracia antes de bloquear al tenant.
+            // Fecha en que pasó a 'vencida': base para contar días de gracia antes de bloquear.
             $table->date('vencida_en')->nullable()->after('estado');
         });
     }

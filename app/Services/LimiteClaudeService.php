@@ -11,9 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
-// Único punto que sabe cuántas llamadas a Claude lleva un TENANT en el mes: el cupo es un pool
-// compartido entre todos sus usuarios (no se distingue por rol). AsistenteIa lo consulta antes de
-// cada llamada real: cualquier endpoint futuro que use AsistenteIa queda cubierto sin tocar esto.
+// Controla el cupo mensual de llamadas a Claude por tenant (pool compartido entre usuarios).
 class LimiteClaudeService
 {
     // Respaldo si el tenant no tiene ninguna suscripción con plan todavía (no debería pasar en producción).
@@ -48,15 +46,12 @@ class LimiteClaudeService
         $this->emitirYNotificar($usuario, $tenant, agotado: false);
     }
 
-    // Se emite el estado en TODA llamada (no solo al tope) para que el pill de créditos del topbar
-    // se actualice en vivo sin polling; la notificación solo se dispara al cruzar advertencia/tope,
-    // nunca en cada llamada dentro de la zona de advertencia, para no espamear.
+    // Emite el estado en toda llamada (pill en vivo); la notificación solo al cruzar advertencia/tope.
     private function emitirYNotificar(User $usuario, Tenant $tenant, bool $agotado): void
     {
         $estado = $this->estadoTenant($tenant);
 
-        // Que Reverb esté caído no puede tumbar una llamada a Claude que ya se cobró: si falla, solo
-        // se pierde la actualización en vivo del pill (el usuario la ve correcta al refrescar).
+        // Si Reverb falla, solo se pierde la actualización en vivo (no la llamada ya cobrada).
         try {
             broadcast(new ClaudeUsoActualizado($usuario, $estado));
         } catch (Throwable $e) {
@@ -114,8 +109,7 @@ class LimiteClaudeService
         ];
     }
 
-    // Update condicional atómico: solo el primer intento bloqueado del periodo "gana" el derecho a notificar
-    // (evita que cada intento posterior repita el aviso, incluso si dos llegan a la vez).
+    // Update atómico: solo el primer intento bloqueado del periodo notifica, evita avisos repetidos.
     private function marcarAvisoAgotado(Tenant $tenant): bool
     {
         $periodo = now()->format('Y-m');
@@ -127,8 +121,7 @@ class LimiteClaudeService
             ->update(['aviso_agotado_enviado' => true]) > 0;
     }
 
-    // Bloquea la fila del periodo (creándola si no existe) para que dos llamadas simultáneas de
-    // distintos usuarios del mismo tenant no pasen ambas el límite del pool compartido.
+    // Bloquea la fila del periodo para evitar que dos llamadas simultáneas pasen ambas el límite del pool.
     private function contadorBloqueado(User $usuario, Tenant $tenant): ClaudeUsageCounter
     {
         $periodo = now()->format('Y-m');
@@ -150,8 +143,7 @@ class LimiteClaudeService
         return $tenant->suscripcionActual()?->plan?->limite_llamadas_claude ?? self::LIMITE_SIN_PLAN;
     }
 
-    // limite_claude_override es una excepción manual que el SuperAdmin puede setear en un usuario puntual
-    // para subir el cupo del tenant POR ENCIMA del que da el plan; ya no es la fuente de verdad por defecto.
+    // limite_claude_override: excepción manual del SuperAdmin para subir el cupo por encima del plan.
     private function limiteEfectivo(User $usuario, Tenant $tenant): int
     {
         return max($this->limiteDelPlan($tenant), $usuario->limite_claude_override ?? 0);

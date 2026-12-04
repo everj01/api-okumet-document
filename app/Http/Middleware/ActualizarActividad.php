@@ -7,9 +7,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-// Alimenta "usuarios en línea" del panel de super admin. Actualiza por query builder (no Eloquent)
-// para no disparar observers ni tocar updated_at, y se throttlea a 1 vez por minuto por usuario
-// para no escribir en cada request.
+// Alimenta "usuarios en línea" del super admin; usa query builder (no Eloquent) para no disparar observers, throttleado a 1/min.
 class ActualizarActividad
 {
     private const THROTTLE_SEGUNDOS = 60;

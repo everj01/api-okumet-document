@@ -8,8 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Suscripcion extends Model
 {
-    // Días de gracia tras pasar a 'vencida' antes de bloquear el acceso (solo aplica a planes pagados;
-    // el plan Free no tiene gracia, corta directo al pasar su termina_en).
+    // Días de gracia tras vencer antes de bloquear (no aplica al plan Free).
     public const DIAS_GRACIA = 5;
 
     protected $table = 'suscripciones';

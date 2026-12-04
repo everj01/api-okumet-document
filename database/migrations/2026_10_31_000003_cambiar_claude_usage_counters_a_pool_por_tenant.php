@@ -14,8 +14,7 @@ return new class extends Migration
             $table->dropUnique(['usuario_id', 'periodo']);
         });
 
-        // El cupo pasa de ser por usuario a ser un pool por tenant: no hay histórico de prueba que
-        // valga la pena preservar (feature local, recién agregada), así que se resetea limpio.
+        // Cambio de pool por usuario a pool por tenant: se resetea, sin histórico que preservar.
         DB::table('claude_usage_counters')->truncate();
 
         Schema::table('claude_usage_counters', function (Blueprint $table) {

@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\EsquemaBd;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +16,7 @@ return new class extends Migration
 
         DB::table('expedientes')
             ->whereNull('anio')
-            ->update(['anio' => DB::raw('YEAR(fecha_inicio)')]);
+            ->update(['anio' => DB::raw(EsquemaBd::anioDe('fecha_inicio'))]);
     }
 
     public function down(): void

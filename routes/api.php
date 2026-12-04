@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\EtiquetaController;
 use App\Http\Controllers\Api\EventoController;
 use App\Http\Controllers\Api\ExportacionController;
 use App\Http\Controllers\Api\IntegracionController;
+use App\Http\Controllers\Api\InvitacionController;
 use App\Http\Controllers\Api\ExpedienteController;
 use App\Http\Controllers\Api\MovimientoController;
 use App\Http\Controllers\Api\NotificacionController;
@@ -19,6 +20,7 @@ use App\Http\Controllers\Api\PanelController;
 use App\Http\Controllers\Api\PlanController;
 use App\Http\Controllers\Api\RecuperacionPasswordController;
 use App\Http\Controllers\Api\ReporteFalloController;
+use App\Http\Controllers\Api\SinoeController;
 use App\Http\Controllers\Api\SuperAdmin\AuditoriaController;
 use App\Http\Controllers\Api\SuperAdmin\DashboardController;
 use App\Http\Controllers\Api\SuperAdmin\PlanController as SuperAdminPlanController;
@@ -41,6 +43,10 @@ Route::get('registro/ruc/{numero}', [IntegracionController::class, 'rucRegistro'
 
 Route::post('password/olvide', [RecuperacionPasswordController::class, 'solicitar'])->middleware('throttle:6,1');
 Route::post('password/restablecer', [RecuperacionPasswordController::class, 'restablecer'])->middleware('throttle:6,1');
+
+// Públicas: quien recibe la invitación todavía no tiene cuenta, no hay token de sesión posible.
+Route::get('invitaciones/{token}', [InvitacionController::class, 'show'])->middleware('throttle:10,1');
+Route::post('invitaciones/{token}/aceptar', [InvitacionController::class, 'aceptar'])->middleware('throttle:6,1');
 
 // /sistema_admin: ruta aparte para soporte técnico, nunca comparte guard con el login normal.
 Route::prefix('sistema-admin')->group(function () {
@@ -81,10 +87,13 @@ Route::middleware(['auth:sanctum', 'tenant_user', 'actividad'])->group(function 
     Route::post('logout', [AuthController::class, 'logout']);
     Route::get('yo', [AuthController::class, 'yo']);
 
-    // Fuera del gate de 'tenant_activo' a propósito: con la suscripción vencida, el frontend
-    // todavía necesita poder mostrar el plan actual/catálogo para que el usuario pueda renovar.
+    // Fuera de 'tenant_activo': con suscripción vencida el frontend igual debe poder mostrar el plan/catálogo para renovar.
     Route::get('suscripcion', [SuscripcionController::class, 'show']);
     Route::get('planes', [PlanController::class, 'index']);
+
+    // okd-extension: validación SINOE/consentimiento ODA, fuera de 'tenant_activo' por ser pasos únicos, no features del producto.
+    Route::post('sinoe/validar-abogado', [SinoeController::class, 'validarAbogado']);
+    Route::post('sinoe/confirmar-acceso', [SinoeController::class, 'confirmarAcceso']);
 
     Route::middleware('tenant_activo')->group(function () {
         Route::put('perfil', [AuthController::class, 'actualizarDatos']);
@@ -140,6 +149,10 @@ Route::middleware(['auth:sanctum', 'tenant_user', 'actividad'])->group(function 
 
         Route::post('reportes-fallos', [ReporteFalloController::class, 'store']);
 
+        // Sincroniza expedientes SINOE (origen='sinoe'); el PDF se sirve por la ruta normal de documentos.
+        Route::get('sinoe/expedientes', [SinoeController::class, 'index']);
+        Route::post('sinoe/expedientes', [SinoeController::class, 'guardarExpediente']);
+
         Route::get('integraciones/dniruc/{tipo}/{numero}', [IntegracionController::class, 'dniRuc']);
 
         Route::apiResource('eventos', EventoController::class)->except(['show', 'destroy']);
@@ -152,9 +165,16 @@ Route::middleware(['auth:sanctum', 'tenant_user', 'actividad'])->group(function 
             Route::delete('eventos/{evento}', [EventoController::class, 'destroy']);
         });
 
-        Route::middleware('rol:admin')->apiResource('usuarios', UsuarioController::class);
+        // Antes del apiResource: usuarios/{usuario} matchea cualquier string y se tragaría estas rutas.
+        Route::middleware('rol:admin')->group(function () {
+            Route::post('usuarios/invitar', [InvitacionController::class, 'store']);
+            Route::get('usuarios/invitaciones', [InvitacionController::class, 'index']);
+            Route::delete('usuarios/invitaciones/{invitacion}', [InvitacionController::class, 'destroy']);
+            Route::post('usuarios/invitaciones/{invitacion}/reenviar', [InvitacionController::class, 'reenviar']);
+        });
 
-        // Disparar manualmente el envío de recordatorios de agenda
+        Route::middleware('rol:admin')->apiResource('usuarios', UsuarioController::class)->except('store');
+
         Route::middleware('rol:admin')->post('recordatorios/enviar', function () {
             Artisan::call('okd:recordatorios');
 

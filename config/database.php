@@ -30,6 +30,19 @@ return [
     |
     */
 
+    /*
+    |--------------------------------------------------------------------------
+    | Esquema de extensiones (PostgreSQL)
+    |--------------------------------------------------------------------------
+    |
+    | Las extensiones (unaccent, etc.) no viven en el esquema del proyecto. En
+    | Supabase estan en 'extensions' y hay que calificarlas al llamarlas, porque
+    | el search_path de la conexion apunta solo a las tablas del backend.
+    |
+    */
+
+    'esquema_extensiones' => env('DB_SCHEMA_EXTENSIONS', 'extensions'),
+
     'connections' => [
 
         'sqlite' => [
@@ -89,14 +102,16 @@ return [
             'url' => env('DB_URL'),
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '5432'),
-            'database' => env('DB_DATABASE', 'laravel'),
-            'username' => env('DB_USERNAME', 'root'),
+            'database' => env('DB_DATABASE', 'postgres'),
+            'username' => env('DB_USERNAME', 'postgres'),
             'password' => env('DB_PASSWORD', ''),
             'charset' => env('DB_CHARSET', 'utf8'),
-            'prefix' => '',
+            'prefix' => env('DB_PREFIX', ''),
             'prefix_indexes' => true,
-            'search_path' => 'public',
-            'sslmode' => env('DB_SSLMODE', 'prefer'),
+            // En Supabase las tablas NO van en 'public': ese esquema queda expuesto por la API REST
+            // del proyecto (anon key). Con un esquema propio, las tablas no son alcanzables desde fuera.
+            'search_path' => env('DB_SCHEMA', 'okd'),
+            'sslmode' => env('DB_SSLMODE', 'require'),
         ],
 
         'sqlsrv' => [

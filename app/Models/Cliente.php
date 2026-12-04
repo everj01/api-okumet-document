@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToTenant;
 use App\Models\Concerns\HasUuid;
+use App\Support\BusquedaTexto;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -45,9 +46,9 @@ class Cliente extends Model
     {
         $query->when($texto, function (Builder $q) use ($texto) {
             $q->where(function (Builder $sub) use ($texto) {
-                $sub->where('nombre', 'like', "%{$texto}%")
-                    ->orWhere('numero_documento', 'like', "%{$texto}%")
-                    ->orWhere('email', 'like', "%{$texto}%");
+                BusquedaTexto::aplicar($sub, 'nombre', $texto);
+                BusquedaTexto::oAplicar($sub, 'numero_documento', $texto);
+                BusquedaTexto::oAplicar($sub, 'email', $texto);
             });
         });
     }

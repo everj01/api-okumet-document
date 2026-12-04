@@ -16,7 +16,7 @@ class EnviarRecordatorios extends Command
 
     protected $description = 'Avisa por correo de las audiencias y vencimientos próximos';
 
-    // Dominios reservados para documentación/pruebas (RFC 2606), nunca reciben correo real.
+    // RFC 2606: dominios reservados que nunca reciben correo real.
     private const DOMINIOS_RESERVADOS = ['example.com', 'example.net', 'example.org', 'example.edu', 'test', 'invalid', 'localhost'];
 
     public function handle(Notificador $notificador): int
@@ -48,7 +48,7 @@ class EnviarRecordatorios extends Command
                 $evento->update(['recordatorio_enviado_en' => now()]);
                 $enviados++;
 
-                // Mismo disparador que el correo: si el correo no se manda (dominio inválido o fallo), tampoco se notifica.
+                // Si el correo no se manda, tampoco se notifica.
                 $notificador->enviar(
                     $evento->responsable,
                     'evento_proximo',
@@ -68,8 +68,7 @@ class EnviarRecordatorios extends Command
         return self::SUCCESS;
     }
 
-    // Misma condición que el widget "Fechas vencidas" del panel (ver PanelController::vencidos):
-    // pendiente y con inicio ya pasado. Una sola notificación por evento, nunca se repite.
+    // Pendiente y con inicio ya pasado; una sola notificación por evento (ver PanelController::vencidos).
     private function notificarVencidos(Notificador $notificador): void
     {
         $vencidos = Evento::with('responsable')

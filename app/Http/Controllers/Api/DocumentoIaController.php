@@ -96,8 +96,7 @@ class DocumentoIaController extends Controller
         return (new ExtraccionResource($extraccion))->response();
     }
 
-    // Analiza un PDF sin crear ningún registro: lo usa el formulario de "nuevo expediente" para
-    // autocompletarse antes de que el usuario confirme la creación. El archivo se descarta al terminar.
+    // Analiza un PDF sin crear registros; usado para autocompletar el formulario de nuevo expediente.
     public function extraerPrevia(ExtraerPreviaRequest $request): JsonResponse
     {
         $vacio = ['campos' => (object) [], 'partes' => [], 'fechas_clave' => []];

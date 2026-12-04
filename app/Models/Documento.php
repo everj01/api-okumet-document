@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToTenant;
 use App\Models\Concerns\HasUuid;
+use App\Support\BusquedaTexto;
+use App\Support\EsquemaBd;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,7 +17,7 @@ class Documento extends Model
 {
     use BelongsToTenant, HasUuid;
 
-    protected $fillable = ['expediente_id', 'nombre', 'ruta', 'tamano', 'paginas', 'texto', 'resumen', 'subido_por'];
+    protected $fillable = ['expediente_id', 'nombre', 'ruta', 'tamano', 'paginas', 'texto', 'resumen', 'subido_por', 'numero_notificacion'];
 
     // El texto completo solo se usa dentro del servidor, nunca sale en el JSON
     protected $hidden = ['texto'];
@@ -55,9 +57,7 @@ class Documento extends Model
         return $this->hasMany(DocumentoHistorial::class)->latest('creado_en');
     }
 
-    // Con expediente: visible si lo es su expediente. Huérfano (expediente_id null): solo quien lo
-    // subió, o un admin (confirmado con el usuario: asistente y otros abogados no lo ven hasta que
-    // se asigne a un expediente).
+    // Huérfano (sin expediente): visible solo para quien lo subió o un admin.
     public function scopeVisiblePara(Builder $query, ?User $usuario): void
     {
         $query->where(function (Builder $q) use ($usuario) {
@@ -76,8 +76,16 @@ class Documento extends Model
     {
         $query->when($texto, function (Builder $q) use ($texto) {
             $q->where(function (Builder $sub) use ($texto) {
-                $sub->where('nombre', 'like', "%{$texto}%")
-                    ->orWhereFullText(['nombre', 'texto'], $texto);
+                BusquedaTexto::aplicar($sub, 'nombre', $texto);
+
+                if (EsquemaBd::esPostgres()) {
+                    // Misma expresion que el indice GIN (ver migracion indice_busqueda_documentos_postgres).
+                    $sub->orWhereRaw(EsquemaBd::vectorBusquedaDocumentos()." @@ plainto_tsquery('spanish', ?)", [$texto]);
+
+                    return;
+                }
+
+                $sub->orWhereFullText(['nombre', 'texto'], $texto);
             });
         });
     }

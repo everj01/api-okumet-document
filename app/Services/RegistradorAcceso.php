@@ -9,8 +9,7 @@ use Illuminate\Http\Request;
 
 class RegistradorAcceso
 {
-    // De AccesoLog::evento al accion del log de auditoría unificado: solo estos tres se reportan ahí
-    // (verificacion_pendiente_mostrada y codigo_reenviado quedan solo en accesos_log, no son auditables de cara al super admin).
+    // Mapeo a la auditoría unificada: solo estos tres eventos son auditables ante el super admin.
     private const EVENTO_A_ACCION = [
         AccesoLog::LOGIN_EXITOSO => 'login',
         AccesoLog::LOGIN_FALLIDO => 'login_fallido',

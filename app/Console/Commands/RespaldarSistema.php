@@ -21,7 +21,7 @@ class RespaldarSistema extends Command
         $archivoSql = "{$carpeta}/bd_{$marca}.sql";
 
         if (! $this->volcarBaseDeDatos($archivoSql)) {
-            $this->error('No se pudo generar el volcado de la base de datos. Revisa que mysqldump esté instalado.');
+            $this->error("No se pudo generar el volcado de la base de datos. Revisa que {$this->herramientaDeVolcado()} esté instalado y en el PATH.");
 
             return self::FAILURE;
         }
@@ -37,26 +37,66 @@ class RespaldarSistema extends Command
         return self::SUCCESS;
     }
 
+    /** mysqldump o pg_dump, segun el motor configurado. */
+    private function herramientaDeVolcado(): string
+    {
+        return config("database.connections.{$this->conexion()}.driver") === 'pgsql'
+            ? 'pg_dump'
+            : 'mysqldump';
+    }
+
+    private function conexion(): string
+    {
+        return config('database.default');
+    }
+
     private function volcarBaseDeDatos(string $destino): bool
     {
-        $proceso = new Process([
-            'mysqldump',
-            '--host='.config('database.connections.mysql.host'),
-            '--port='.config('database.connections.mysql.port'),
-            '--user='.config('database.connections.mysql.username'),
-            '--password='.config('database.connections.mysql.password'),
-            '--single-transaction',
-            config('database.connections.mysql.database'),
-        ]);
+        $bd = config('database.connections.'.$this->conexion());
+        $entorno = [];
 
+        if ($this->herramientaDeVolcado() === 'pg_dump') {
+            $comando = [
+                'pg_dump',
+                '--host='.$bd['host'],
+                '--port='.$bd['port'],
+                '--username='.$bd['username'],
+                '--no-owner',
+                '--no-privileges',
+                '--file='.$destino,
+            ];
+
+            // El esquema propio del proyecto: no arrastra las tablas internas de Supabase.
+            if (! empty($bd['search_path'])) {
+                $comando[] = '--schema='.$bd['search_path'];
+            }
+
+            $comando[] = $bd['database'];
+
+            // pg_dump no acepta la clave por argumento: va por entorno (y no queda en el listado de procesos).
+            $entorno = ['PGPASSWORD' => (string) $bd['password']];
+        } else {
+            $comando = [
+                'mysqldump',
+                '--host='.$bd['host'],
+                '--port='.$bd['port'],
+                '--user='.$bd['username'],
+                '--password='.$bd['password'],
+                '--single-transaction',
+                '--result-file='.$destino,
+                $bd['database'],
+            ];
+        }
+
+        $proceso = new Process($comando, env: $entorno);
         $proceso->setTimeout(600);
         $proceso->run();
 
         if (! $proceso->isSuccessful()) {
+            $this->line(trim($proceso->getErrorOutput()));
+
             return false;
         }
-
-        File::put($destino, $proceso->getOutput());
 
         return true;
     }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\EsquemaBd;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
@@ -15,7 +16,7 @@ return new class extends Migration
 
     public function up(): void
     {
-        $this->cambiarEnum(self::TIPOS_NUEVOS);
+        EsquemaBd::redefinirEnum('eventos', 'tipo', self::TIPOS_NUEVOS, 'audiencia');
     }
 
     public function down(): void
@@ -23,14 +24,6 @@ return new class extends Migration
         // Antes de volver al enum corto, cualquier evento con un tipo nuevo pasa a 'otro' para no romper el down().
         DB::table('eventos')->whereNotIn('tipo', self::TIPOS_ANTERIORES)->update(['tipo' => 'otro']);
 
-        $this->cambiarEnum(self::TIPOS_ANTERIORES);
-    }
-
-    private function cambiarEnum(array $tipos): void
-    {
-        $lista = collect($tipos)->map(fn (string $tipo) => "'{$tipo}'")->implode(',');
-        $tabla = DB::getTablePrefix().'eventos';
-
-        DB::statement("ALTER TABLE {$tabla} MODIFY tipo ENUM({$lista}) NOT NULL DEFAULT 'audiencia'");
+        EsquemaBd::redefinirEnum('eventos', 'tipo', self::TIPOS_ANTERIORES, 'audiencia');
     }
 };

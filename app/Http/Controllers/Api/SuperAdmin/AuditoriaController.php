@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\SuperAdmin;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\AuditoriaResource;
 use App\Models\Auditoria;
+use App\Support\BusquedaTexto;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -16,10 +17,11 @@ class AuditoriaController extends Controller
         $logs = Auditoria::with('tenant')
             ->when($request->filled('buscar'), function (Builder $q) use ($request) {
                 $buscar = $request->input('buscar');
-                $q->where(fn (Builder $sub) => $sub
-                    ->where('descripcion', 'like', "%{$buscar}%")
-                    ->orWhere('actor_nombre', 'like', "%{$buscar}%")
-                    ->orWhere('actor_email', 'like', "%{$buscar}%"));
+                $q->where(function (Builder $sub) use ($buscar) {
+                    BusquedaTexto::aplicar($sub, 'descripcion', $buscar);
+                    BusquedaTexto::oAplicar($sub, 'actor_nombre', $buscar);
+                    BusquedaTexto::oAplicar($sub, 'actor_email', $buscar);
+                });
             })
             ->when($request->filled('accion'), fn (Builder $q) => $q->where('accion', $request->input('accion')))
             ->when($request->filled('modulo'), fn (Builder $q) => $q->where('modulo', $request->input('modulo')))

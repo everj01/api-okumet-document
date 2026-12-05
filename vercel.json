@@ -10,5 +10,8 @@
       "dest": "/api/index.php"
     }
   ],
-  "outputDirectory": "public"
+  "outputDirectory": "public",
+  "env": {
+    "LOG_CHANNEL": "stderr"
+  }
 }
